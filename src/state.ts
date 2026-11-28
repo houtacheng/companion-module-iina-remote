@@ -1,4 +1,6 @@
 export type IinaPlaybackState = {
+	segmentPlayback?: { number: number; elapsed: number; duration: number; remainingSeconds: number } | null
+	cueEditor?: { loopMode?: 'none' | 'single' | 'playlist' }
 	playback: 'playing' | 'paused' | 'idle'
 	paused: boolean
 	idle: boolean

@@ -16,6 +16,9 @@ export type ActionsSchema = {
 		}
 	}
 	play_media_file: { options: { path: string; startFromBeginning: boolean } }
+	play_segment: { options: { path: string; segment: number } }
+	segment_transport: { options: { operation: string } }
+	segment_loop: { options: { mode: string } }
 	refresh_library: { options: Record<string, never> }
 	transport: { options: { operation: string } }
 	seek_relative: { options: { seconds: number; exact: boolean } }
@@ -118,6 +121,54 @@ export function UpdateActions(self: ModuleInstance): void {
 				const playerId = String(event.options.playerId || '')
 				if (playerId) self.sendCommand('select_player', { playerId })
 			},
+		},
+		play_segment: {
+			name: '播放指定檔案的段落',
+			options: [
+				{
+					id: 'path',
+					type: 'dropdown',
+					label: '媒體檔案',
+					default: '',
+					choices: [
+						{ id: '', label: '目前播放的檔案' },
+						...self.mediaFiles.map((file) => ({ id: file.path, label: file.label })),
+					],
+				},
+				{ id: 'segment', type: 'number', label: '段落編號（第一段填 1）', default: 1, min: 1, max: Number.MAX_SAFE_INTEGER },
+			],
+			callback: async (event) => {
+				self.sendCommand('play_segment', event.options.path
+					? event.options
+					: { segment: event.options.segment, expectedUrl: self.state.url })
+			},
+		},
+		segment_transport: {
+			name: '段落播放控制',
+			options: [{
+				id: 'operation', type: 'dropdown', label: '操作', default: 'segment_resume',
+				choices: [
+					{ id: 'segment_resume', label: '播放／繼續段落' },
+					{ id: 'segment_pause', label: '暫停段落' },
+					{ id: 'segment_exit', label: '切回檔案模式' },
+				],
+			}],
+			callback: async (event) => {
+				const operation = event.options.operation
+				if (['segment_resume', 'segment_pause', 'segment_exit'].includes(operation)) self.sendCommand(operation)
+			},
+		},
+		segment_loop: {
+			name: '設定段落循環方式',
+			options: [{
+				id: 'mode', type: 'dropdown', label: '循環方式', default: 'none',
+				choices: [
+					{ id: 'none', label: '播完暫停' },
+					{ id: 'single', label: '單段循環' },
+					{ id: 'playlist', label: '清單循環' },
+				],
+			}],
+			callback: async (event) => self.sendCommand('segment_loop', { mode: event.options.mode }),
 		},
 		play_media_window: {
 			name: '在指定視窗與螢幕播放媒體',

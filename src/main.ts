@@ -313,6 +313,11 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> {
 	private publishState(): void {
 		const state = this.state
 		this.setVariableValues({
+			playback_scope: state.segmentPlayback ? '段落模式' : '檔案模式',
+			segment_number: state.segmentPlayback?.number ?? 0,
+			segment_remaining_seconds: state.segmentPlayback?.remainingSeconds ?? -1,
+			segment_remaining_time: formatTime(state.segmentPlayback?.remainingSeconds ?? null),
+			segment_loop_mode: state.cueEditor?.loopMode ?? 'none',
 			playback: state.playback,
 			paused: state.paused,
 			idle: state.idle,

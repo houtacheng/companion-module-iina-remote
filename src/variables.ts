@@ -1,6 +1,11 @@
 import type ModuleInstance from './main.js'
 
 export type VariablesSchema = {
+	playback_scope: string
+	segment_number: number
+	segment_remaining_seconds: number
+	segment_remaining_time: string
+	segment_loop_mode: string
 	connection_status: string
 	media_folder: string
 	media_file_count: number
@@ -59,6 +64,11 @@ export function UpdateVariableDefinitions(self: ModuleInstance): void {
 		duration: { name: '總長度（秒）' },
 		remaining: { name: '剩餘時間（秒）' },
 		remaining_seconds: { name: '剩餘整數秒數' },
+		playback_scope: { name: '目前模式（檔案／段落）' },
+		segment_number: { name: '目前段落編號（0 表示無段落）' },
+		segment_remaining_seconds: { name: '段落剩餘秒數（-1 表示無段落）' },
+		segment_remaining_time: { name: '段落剩餘時間' },
+		segment_loop_mode: { name: '段落循環方式' },
 		playback_finished: { name: '是否自然播放完畢' },
 		progress: { name: '播放進度（百分比）' },
 		position_time: { name: '格式化目前時間' },

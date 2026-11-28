@@ -167,6 +167,49 @@ export function UpdatePresets(self: ModuleInstance): void {
 		},
 	}
 
+	const segmentPresetIds: string[] = []
+	const segmentStyle = { size: 'auto', color: white, bgcolor: combineRgb(45, 65, 90), show_topbar: false } as const
+	for (const segment of [1, 2, 3, 4]) {
+		const id = `cue_segment_${segment}`
+		segmentPresetIds.push(id)
+		presets[id] = {
+			type: 'simple', name: `播放段落 ${segment}`,
+			style: { ...segmentStyle, text: `▶\n段落 ${segment}` },
+			steps: [{ down: [{ actionId: 'play_segment', options: { path: '', segment } }], up: [] }],
+			feedbacks: [],
+		}
+	}
+	for (const [operation, label] of [
+		['segment_resume', '繼續段落'], ['segment_pause', '暫停段落'], ['segment_exit', '檔案模式'],
+	]) {
+		segmentPresetIds.push(operation)
+		presets[operation] = {
+			type: 'simple', name: label, style: { ...segmentStyle, text: label },
+			steps: [{ down: [{ actionId: 'segment_transport', options: { operation } }], up: [] }],
+			feedbacks: [],
+		}
+	}
+	for (const [mode, label] of [['none', '播完暫停'], ['single', '單段循環'], ['playlist', '清單循環']]) {
+		const id = `cue_loop_${mode}`
+		segmentPresetIds.push(id)
+		presets[id] = {
+			type: 'simple', name: label, style: { ...segmentStyle, text: label },
+			steps: [{ down: [{ actionId: 'segment_loop', options: { mode } }], up: [] }],
+			feedbacks: [],
+		}
+	}
+	segmentPresetIds.push('cue_status', 'cue_countdown')
+	presets.cue_status = {
+		type: 'simple', name: '目前播放模式',
+		style: { ...segmentStyle, text: '$(iina-remote:playback_scope)' },
+		steps: [], feedbacks: [],
+	}
+	presets.cue_countdown = {
+		type: 'simple', name: '段落結束倒數',
+		style: { ...segmentStyle, text: '段落剩餘\n$(iina-remote:segment_remaining_time)' },
+		steps: [], feedbacks: [],
+	}
+
 	const mediaPresetIds: string[] = []
 	self.mediaFiles.forEach((file, index) => {
 		const id = `media_file_${index}`
@@ -192,6 +235,7 @@ export function UpdatePresets(self: ModuleInstance): void {
 	})
 
 	const structure: CompanionPresetSection[] = [
+		{ id: 'cue_segments', name: 'CUE 段落播放', definitions: segmentPresetIds },
 		{
 			id: 'transport',
 			name: '播放控制',
